@@ -1,7 +1,7 @@
 use clap::{Parser, Subcommand};
 use colored::Colorize;
 use patchwork::{apply_patch, explain_diff, parse_diff};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[derive(Parser)]
 #[command(name = "patchwork", about = "Understand and apply diffs", version)]
@@ -53,7 +53,7 @@ fn main() {
     }
 }
 
-fn read_input(path: &PathBuf) -> String {
+fn read_input(path: &Path) -> String {
     if path.to_str() == Some("-") {
         use std::io::Read;
         let mut s = String::new();
@@ -67,7 +67,7 @@ fn read_input(path: &PathBuf) -> String {
     }
 }
 
-fn cmd_explain(file: &PathBuf) {
+fn cmd_explain(file: &Path) {
     let input = read_input(file);
     let files = parse_diff(&input).unwrap_or_else(|e| {
         eprintln!("{} {}", "error:".red().bold(), e);
@@ -89,7 +89,7 @@ fn cmd_explain(file: &PathBuf) {
     }
 }
 
-fn cmd_diff(old: &PathBuf, new: &PathBuf) {
+fn cmd_diff(old: &Path, new: &Path) {
     let old_content = std::fs::read_to_string(old).unwrap_or_else(|e| {
         eprintln!("{} {}", "error:".red().bold(), e);
         std::process::exit(1);
@@ -129,7 +129,7 @@ fn cmd_diff(old: &PathBuf, new: &PathBuf) {
     }
 }
 
-fn cmd_apply(file: &PathBuf, root: &PathBuf, dry_run: bool) {
+fn cmd_apply(file: &Path, root: &Path, dry_run: bool) {
     let input = read_input(file);
 
     if dry_run {
