@@ -1,5 +1,6 @@
 use crate::diff::{parse_diff, HunkLine};
 use crate::{PatchError, Result};
+use std::cmp::Reverse;
 use std::path::Path;
 
 /// Apply a unified diff string to files on disk.
@@ -51,7 +52,7 @@ pub fn apply_patch(diff_str: &str, root: &Path, dry_run: bool) -> Result<Vec<Str
 
         // Apply hunks in reverse order so line numbers stay valid
         let mut hunks = file_diff.hunks.clone();
-        hunks.sort_by(|a, b| b.old_start.cmp(&a.old_start));
+        hunks.sort_by_key(|h| Reverse(h.old_start));
 
         for hunk in &hunks {
             let start = hunk.old_start.saturating_sub(1);

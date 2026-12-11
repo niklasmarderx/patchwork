@@ -77,7 +77,7 @@ pub fn parse_diff(input: &str) -> Result<Vec<FileDiff>> {
 
         let mut hunks = Vec::new();
 
-        while lines.peek().map_or(false, |l| !l.starts_with("diff ")) {
+        while lines.peek().is_some_and(|l| !l.starts_with("diff ")) {
             let hunk_header = match lines.next() {
                 Some(l) if l.starts_with("@@") => l,
                 _ => continue,
@@ -90,7 +90,7 @@ pub fn parse_diff(input: &str) -> Result<Vec<FileDiff>> {
 
             while lines
                 .peek()
-                .map_or(false, |l| !l.starts_with("@@") && !l.starts_with("diff "))
+                .is_some_and(|l| !l.starts_with("@@") && !l.starts_with("diff "))
             {
                 let l = lines.next().unwrap();
                 let hunk_line = if let Some(rest) = l.strip_prefix('+') {
